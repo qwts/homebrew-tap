@@ -171,7 +171,12 @@ class FreehandCli < Formula
   end
 
   test do
-    assert_match "freehand #{version}", shell_output("#{bin}/freehand --version")
+    version_output = shell_output("#{bin}/freehand --version")
+    if version.head?
+      assert_match(/^freehand \d+\.\d+\.\d+/, version_output)
+    else
+      assert_match "freehand #{version}", version_output
+    end
     system libexec/"bin/python", "-c", "import freehand, anthropic, jiter, pydantic, PIL, prompt_toolkit, rich"
   end
 end
