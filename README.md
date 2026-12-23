@@ -1,6 +1,6 @@
 # homebrew-tap
 
-Homebrew tap for installing [Freehand](https://github.com/microsoft/FreeHand), [Magnitude](https://github.com/magnitudedev/magnitude), and [Meta Muse](https://ai.meta.com/muse/).
+Homebrew tap for installing [Freehand](https://github.com/microsoft/FreeHand), [Magnitude](https://github.com/magnitudedev/magnitude), [Meta Muse](https://ai.meta.com/muse/), [ZCode CLI](https://github.com/zai-org/ZCode), and [MiniMax Code](https://code.minimax.io/about).
 
 ## Usage
 
@@ -65,3 +65,37 @@ brew install --cask qwts/tap/meta-muse
 ```
 
 Installs `Muse.app` (macOS 15+ Sequoia) by resolving the current signed macOS DMG download URL dynamically from the JSON payload on `https://ai.meta.com/muse/download/`.
+
+## ZCode
+
+### ZCode CLI
+
+```bash
+brew install zcode-cli
+# or without tapping first:
+brew install qwts/tap/zcode-cli
+```
+
+Builds and installs the `zcode` CLI from [`zai-org/ZCode`](https://github.com/zai-org/ZCode) using `node@24` and `pnpm` (upstream does not publish standalone CLI binaries; pass `--HEAD` for `main`). For the ZCode desktop app, use `brew install --cask zcode`.
+
+## MiniMax Code
+
+### MiniMax Code CLI
+
+```bash
+brew install minimax-code-cli
+# or without tapping first:
+brew install qwts/tap/minimax-code-cli
+```
+
+Installs the `mcode` and `mcode-tools` CLIs from the official [`@minimax-ai/code`](https://www.npmjs.com/package/@minimax-ai/code) npm package using Homebrew's `node`.
+
+### MiniMax Code Desktop
+
+```bash
+brew install --cask minimax-code-desktop
+# or without tapping first:
+brew install --cask qwts/tap/minimax-code-desktop
+```
+
+Installs `MiniMax Code.app` (macOS 12+ Monterey) from the official release DMGs (`arm64` and `x64`).
