@@ -44,8 +44,69 @@ class ZcodeCli < Formula
       system "pnpm", "--filter", "@zcode/cli...", "build"
     end
 
+    prune_unused_build_artifacts
+
     (bin/"zcode").write_env_script libexec/"apps/zcode-cli/packages/cli/dist/zcode.cjs",
                                    PATH: "#{node_bin}:$PATH"
+  end
+
+  def prune_unused_build_artifacts
+    dev_only = %w[
+      @electron-internal @esbuild @oxc-parser @oxc-resolver @oxfmt @oxlint
+      @rolldown @rollup @tailwindcss @turbo @vitejs @vitest app-builder-bin
+      bundle-require c8 electron electron-builder esbuild husky oxc-parser
+      oxfmt oxlint oxlint-plugin-react-doctor react-doctor tsup tsx turbo
+      typescript vite vitest
+    ]
+
+    foreign_tokens = if OS.mac?
+      other_arch = Hardware::CPU.arm? ? "x64|x86_64|64|ia32" : "arm64|aarch64|ia32"
+      [
+        "darwin[-_](?:#{other_arch})",
+        "linux[-_](?:x64|x86_64|64|arm64|aarch64|arm|ia32|musl|gnu)",
+        "win32[-_](?:x64|arm64|ia32)",
+        "windows[-_](?:x64|arm64|ia32|64)",
+        "freebsd[-_](?:x64|arm64)",
+        "openbsd[-_](?:x64|arm64)",
+        "sunos[-_](?:x64|arm64)",
+        "android[-_](?:arm64|arm|x64)",
+      ]
+    else
+      other_arch = Hardware::CPU.arm? ? "x64|x86_64|64|ia32" : "arm64|aarch64|ia32"
+      [
+        "linux[-_](?:#{other_arch})",
+        "darwin[-_](?:x64|x86_64|64|arm64|aarch64|universal)",
+        "win32[-_](?:x64|arm64|ia32)",
+        "windows[-_](?:x64|arm64|ia32|64)",
+        "freebsd[-_](?:x64|arm64)",
+        "openbsd[-_](?:x64|arm64)",
+        "sunos[-_](?:x64|arm64)",
+        "android[-_](?:arm64|arm|x64)",
+      ]
+    end
+    foreign_re = /(?:\A|[-_.])(?:#{foreign_tokens.join("|")})(?:\z|[-_.])/i
+
+    Pathname.glob(libexec/"**/node_modules").each do |nm|
+      next unless nm.directory?
+
+      dev_only.each do |pkg|
+        target = nm/pkg
+        rm_r(target) if target.exist? || target.symlink?
+      end
+
+      to_delete = []
+      nm.find do |pn|
+        next if pn == nm
+
+        if foreign_re.match?(pn.basename.to_s)
+          to_delete << pn
+          Find.prune
+        end
+      end
+      to_delete.each { |pn| rm_r(pn) if pn.exist? || pn.symlink? }
+    end
+
+    Pathname.glob(libexec/"apps/zcode-cli/packages/*/dist/*.map").each(&:unlink)
   end
 
   def caveats
