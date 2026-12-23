@@ -37,19 +37,28 @@ class MagnitudeCli < Formula
   end
 
   def install
-    libexec.install Dir["*"]
-    bin.install_symlink libexec/"magnitude"
+    cli_root = libexec/"cli"
+    version_dir = cli_root/version
+    version_dir.install Dir["*"]
+    # Disable Magnitude's built-in in-place updater so upgrades stay managed by Homebrew.
+    rm version_dir/"update-configuration.json"
+    cli_root.install_symlink version_dir => "current"
+    bin.install_symlink version_dir/"magnitude"
   end
 
   def caveats
     <<~EOS
       `magnitude-cli` installs the standalone CLI and local inference service
-      without the desktop app. If you also want the desktop app, install the
-      `magnitude-desktop` cask instead (it bundles the `magnitude` CLI).
+      without the desktop app. Built-in self-updates are disabled so upgrades
+      are managed by Homebrew (`brew upgrade magnitude-cli`). If you also want
+      the desktop app, install the `magnitude-desktop` cask instead (it bundles
+      the `magnitude` CLI).
     EOS
   end
 
   test do
     assert_equal version.to_s, shell_output("#{bin}/magnitude --version").strip
+    assert_path_exists libexec/"cli/#{version}/magnitude-service"
+    refute_path_exists libexec/"cli/#{version}/update-configuration.json"
   end
 end
