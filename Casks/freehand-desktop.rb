@@ -25,6 +25,8 @@ cask "freehand-desktop" do
     end
   end
 
+  depends_on :macos
+
   app "Freehand.app"
 
   zap trash: [
