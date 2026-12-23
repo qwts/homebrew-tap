@@ -5,8 +5,7 @@ cask "magnitude-desktop" do
   sha256 arm:   "8cb4f8ab959c775fecf54f0220363128d04f21c14ff94102f479ab31d9b46067",
          intel: "299ccb9784b302d9a7335ee612d257bc3bb6e1aa3bad31ce6f875035007c3f21"
 
-  url "https://github.com/magnitudedev/magnitude/releases/download/%40magnitudedev%2Fcli%40#{version}/magnitude-desktop-darwin-#{arch}.dmg",
-      verified: "github.com/magnitudedev/magnitude/"
+  url "https://github.com/magnitudedev/magnitude/releases/download/%40magnitudedev%2Fcli%40#{version}/magnitude-desktop-darwin-#{arch}.dmg"
   name "Magnitude"
   desc "Open source AI inference engine that spreads models across GPU, RAM, and SSD"
   homepage "https://magnitude.dev/"
@@ -18,7 +17,7 @@ cask "magnitude-desktop" do
 
   auto_updates true
   conflicts_with cask: "magnitude"
-  depends_on macos: ">= :sequoia"
+  depends_on macos: :sequoia
 
   app "Magnitude.app"
   binary "#{appdir}/Magnitude.app/Contents/Resources/magnitude"
