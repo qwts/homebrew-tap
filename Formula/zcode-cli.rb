@@ -6,7 +6,11 @@ class ZcodeCli < Formula
   license "Apache-2.0"
   head "https://github.com/zai-org/ZCode.git", branch: "main"
 
-  depends_on "pnpm" => :build
+  livecheck do
+    url :stable
+    strategy :github_latest
+  end
+
   depends_on "node@24"
 
   def install
@@ -16,14 +20,24 @@ class ZcodeCli < Formula
     ENV["HUSKY"] = "0"
     ENV["NODE_OPTIONS"] = "--max-old-space-size=8192"
     ENV["PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD"] = "1"
-    ENV["PNPM_CONFIG_MANAGE_PACKAGE_MANAGER_VERSIONS"] = "false"
-    ENV["PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN"] = "false"
     ENV["ZCODE_ENV"] = "production"
 
     libexec.install buildpath.children.reject { |p| p.basename.to_s == ".git" }
+
+    # Use upstream's pinned pnpm version (10.x) because Homebrew's pnpm (12+)
+    # no longer reads `pnpm.overrides` / `pnpm.patchedDependencies` from package.json.
+    pkg_manager = JSON.parse((libexec/"package.json").read)["packageManager"].to_s.split("+").first
+    pnpm_spec = pkg_manager.start_with?("pnpm@") ? pkg_manager : "pnpm@10.33.2"
+    pnpm_dir = buildpath/".pnpm-tool"
+    pnpm_dir.mkpath
+    cd pnpm_dir do
+      system "npm", "install", "--no-save", pnpm_spec
+    end
+    pnpm = pnpm_dir/"node_modules/.bin/pnpm"
+
     cd libexec do
-      system "pnpm", "install", "--frozen-lockfile", "--filter", "@zcode/cli..."
-      system "pnpm", "--filter", "@zcode/cli...", "build"
+      system pnpm, "install", "--frozen-lockfile", "--filter", "@zcode/cli..."
+      system pnpm, "--filter", "@zcode/cli...", "build"
     end
 
     (bin/"zcode").write_env_script libexec/"apps/zcode-cli/packages/cli/dist/zcode.cjs",
