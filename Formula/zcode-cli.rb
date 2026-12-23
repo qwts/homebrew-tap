@@ -18,8 +18,9 @@ class ZcodeCli < Formula
     ENV["PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD"] = "1"
     ENV["PNPM_CONFIG_MANAGE_PACKAGE_MANAGER_VERSIONS"] = "false"
     ENV["PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN"] = "false"
+    ENV["ZCODE_ENV"] = "production"
 
-    libexec.install Dir["*"]
+    libexec.install buildpath.children.reject { |p| p.basename.to_s == ".git" }
     cd libexec do
       system "pnpm", "install", "--frozen-lockfile", "--filter", "@zcode/cli..."
       system "pnpm", "--filter", "@zcode/cli...", "build"
