@@ -33,11 +33,11 @@ class ZcodeCli < Formula
     cd pnpm_dir do
       system "npm", "install", "--no-save", pnpm_spec
     end
-    pnpm = pnpm_dir/"node_modules/.bin/pnpm"
+    ENV.prepend_path "PATH", pnpm_dir/"node_modules/.bin"
 
     cd libexec do
-      system pnpm, "install", "--frozen-lockfile", "--filter", "@zcode/cli..."
-      system pnpm, "--filter", "@zcode/cli...", "build"
+      system "pnpm", "install", "--frozen-lockfile", "--filter", "@zcode/cli..."
+      system "pnpm", "--filter", "@zcode/cli...", "build"
     end
 
     (bin/"zcode").write_env_script libexec/"apps/zcode-cli/packages/cli/dist/zcode.cjs",
