@@ -13,6 +13,10 @@ class ZcodeCli < Formula
 
   depends_on "node@24"
 
+  # Prebuilt `@mbears/opentui-core-*` dylibs use `@rpath/libopentui.dylib` without
+  # sufficient Mach-O header padding for Homebrew to rewrite their install name.
+  preserve_rpath
+
   def install
     node_bin = Formula["node@24"].opt_bin
     ENV.prepend_path "PATH", node_bin
