@@ -1,6 +1,6 @@
 # homebrew-tap
 
-Homebrew tap for installing [Freehand](https://github.com/microsoft/FreeHand) and [Magnitude](https://github.com/magnitudedev/magnitude).
+Homebrew tap for installing [Freehand](https://github.com/microsoft/FreeHand), [Magnitude](https://github.com/magnitudedev/magnitude), and [Meta Muse](https://ai.meta.com/muse/).
 
 ## Usage
 
@@ -55,3 +55,13 @@ brew install --cask qwts/tap/magnitude-desktop
 ```
 
 Installs `Magnitude.app` (signed and notarized, macOS 15+ Sequoia) and links its bundled `magnitude` CLI binary. Note: `magnitude-desktop` includes the `magnitude` CLI, so install either `magnitude-cli` or `magnitude-desktop` (not both).
+
+## Meta Muse
+
+```bash
+brew install --cask meta-muse
+# or without tapping first:
+brew install --cask qwts/tap/meta-muse
+```
+
+Installs `Muse.app` (macOS 15+ Sequoia) by resolving the current signed macOS DMG download URL dynamically from the JSON payload on `https://ai.meta.com/muse/download/`.
